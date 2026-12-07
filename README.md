@@ -1,0 +1,36 @@
+# DNA language models: pretraining characteristics
+
+A comparison table of DNA language models: GPN, PlantCAD1 (l20–l32), PlantCAD2 (S/M/L),
+Botanic1 (S/M/L/XL) and NTv3 (`NTv3_pretrained`). It covers architecture, training objective,
+parameters, embedding dimension, vocabulary, tokens seen, epochs, dataset size and corpus
+composition. Each value is marked as stated in the paper, derived, read from the released
+Hugging Face checkpoint or dataset, or confirmed in the model's code.
+
+The content is in [`index.md`](index.md) and is published as a GitHub Pages site.
+
+## Publishing
+
+1. Push this folder to a GitHub repository.
+2. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, and select
+   `main` and `/ (root)`.
+3. The page builds with GitHub's Jekyll (kramdown with GitHub-flavoured Markdown, see
+   `_config.yml`) and appears at `https://<user>.github.io/<repository>/`.
+
+## Local preview
+
+```sh
+bundle install
+bundle exec jekyll serve
+```
+
+Then open http://127.0.0.1:4000/.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `index.md` | The table and all notes (the page content) |
+| `_config.yml` | Site title, description, Markdown settings |
+| `_layouts/default.html` | Page template with the section navigation |
+| `assets/css/style.css` | Styles: wide scrollable table with a pinned model column, light and dark mode |
+| `Gemfile` | Local preview with the same plugin set as GitHub Pages |

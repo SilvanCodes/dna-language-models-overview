@@ -1,0 +1,22 @@
+title: "DNA language models: pretraining characteristics"
+description: >-
+  GPN, PlantCAD1/2, Botanic1 and NTv3 compared: architecture, objective,
+  parameters, tokens seen, epochs and pretraining corpora, checked against
+  papers, released checkpoints and code.
+lang: en
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+
+plugins:
+  - jekyll-seo-tag
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .bundle

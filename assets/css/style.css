@@ -1,0 +1,125 @@
+:root {
+  --fg: #1f2328;
+  --muted: #59636e;
+  --bg: #ffffff;
+  --bg-alt: #f6f8fa;
+  --border: #d1d9e0;
+  --link: #0969da;
+  --code-bg: rgba(129, 139, 152, 0.15);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --bg: #0d1117;
+    --bg-alt: #151b23;
+    --border: #3d444d;
+    --link: #4493f8;
+    --code-bg: rgba(101, 108, 118, 0.25);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--fg);
+  background: var(--bg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+        Helvetica, Arial, sans-serif;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 { line-height: 1.25; }
+h1 { font-size: 2rem; margin-top: 0.5rem; }
+h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+h2, h3 { scroll-margin-top: 3.5rem; }
+
+code {
+  font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+/* Sticky section navigation */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+/* The comparison table: wider than the text column, scrolls sideways,
+   model-name column stays pinned. */
+table {
+  display: block;
+  overflow-x: auto;
+  width: calc(100vw - 2.5rem);
+  max-width: 120rem;
+  margin: 1.5rem 0 1.5rem 50%;
+  transform: translateX(-50%);
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+th, td {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  text-align: left;
+}
+thead th {
+  background: var(--bg-alt);
+  white-space: nowrap;
+}
+tbody tr:nth-child(even) td { background: var(--bg-alt); }
+tbody tr:nth-child(odd) td { background: var(--bg); }
+
+th:first-child, td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 9rem;
+  box-shadow: 1px 0 0 var(--border);
+}
+thead th:first-child { background: var(--bg-alt); }
+
+th:nth-child(2),  td:nth-child(2)  { min-width: 24rem; }  /* Architecture */
+th:nth-child(3),  td:nth-child(3)  { min-width: 17rem; }  /* Objective */
+th:nth-child(4),  td:nth-child(4)  { min-width: 9rem; }   /* Parameters */
+th:nth-child(5),  td:nth-child(5)  { min-width: 10rem; }  /* Embedding dim */
+th:nth-child(6),  td:nth-child(6)  { min-width: 13rem; }  /* Vocab */
+th:nth-child(7),  td:nth-child(7)  { min-width: 11rem; }  /* Tokens */
+th:nth-child(8),  td:nth-child(8)  { min-width: 11rem; }  /* Epochs */
+th:nth-child(9),  td:nth-child(9)  { min-width: 15rem; }  /* Dataset size */
+th:nth-child(10), td:nth-child(10) { min-width: 22rem; }  /* Species */
+th:nth-child(11), td:nth-child(11) { min-width: 30rem; }  /* Sampling */
+
+footer {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+}
