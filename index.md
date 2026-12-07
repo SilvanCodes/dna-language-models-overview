@@ -37,6 +37,10 @@ Compiled 2026-12-07 from the papers, verified against the released checkpoints a
 | Botanic1-XL | ″ 80 layers, d=1792 | ″ | 3.2B (Fig. S38: 3.18B) | 1792 | ″ | 314.6 × 10⁹ (100k steps × 384 seqs) | ″ | ″ | ″ | ″ |
 | **NTv3_pretrained** [5] | U-Net: 16-dim token embedding, kernel-15 conv stem (1024 ch) → initial 2× max-pool + 6 conv down-sampling blocks widening 1024→2048 ch (each followed by a 2× max-pool; 2⁷ = 128× compression) ᶜ → 14-layer transformer, d=2048, grouped-query attention (8 query / 2 KV heads, head dim 192), RoPE, gated FFN ᶜ → 7 up-sampling blocks with U-Net skips back to 1 bp ᶜ; single-nt tokens; input any multiple of 128 bp, up to 2²⁰ = 1,048,576 bp | MLM 15% (BERT 80/10/10); loss normalised by all non-padding positions | 703M (docs: 703,349,146 ⁱ; HF safetensors 703,401,865 ᴴ) | 2048 (transformer); per-bp output 1024 ⁱᶜ | 11: `<unk> <pad> <mask> <cls> <eos> <bos> A T C G N` (6 special, then bases at ids 6–10); uppercase only | ≈5.95 × 10¹² ᴰ (5.6 T at 8 kb + 7 × 50 B length extension) | 3.1 over the 1.8 T 8-kb subset; ≈0.74 ᴰ nominal passes over all ≈8 T unique nt | ≈8 T unique nt from OpenGenome2 (8.84 T): 6.2 T whole eukaryotic genomes (sequences > 32 kb) + 1.8 T other subsets (sequences ≥ 1 kb) | OpenGenome2: >128,000 genomes from all domains of life (prokaryotic and eukaryotic genomes, metagenomes, organelles, mRNA/ncRNA transcripts, viral sequences) | **Two-stage curriculum.** (1) 5.6 T tokens at 1–8 kb on OpenGenome2 *without* whole eukaryotic genomes (gene-enriched), length bins weighted by their token share. (2) 7 × ~50 B-token length-doubling stages, 16 kb → 1 Mb: the new length gets 40% weight, every length ≥ 5%, and ≤ 2 kb is dropped from 262 kb on. Whole eukaryotic genomes are added in this phase. Two complementary non-overlapping tilings (no padding); the original OpenGenome2 train/val/test splits |
 
+## Parameters vs tokens seen
+
+{% include params_tokens_chart.html %}
+
 ## How the numbers were derived
 
 ### GPN [1]

@@ -1,0 +1,45 @@
+# Data for the parameters-vs-tokens chart. Values as in the table on the page:
+# params = HF checkpoint count where available, else the paper; tokens and epochs
+# as derived in "How the numbers were derived".
+# label_pos: where the family name sits (above | below | left | right).
+- family: GPN
+  label_pos: below
+  models:
+    - { name: GPN, size: "", params: 65.9e6, note: "Parameters from the HF checkpoint (not in the paper)." }
+  tokens: 1.572864e11
+  epochs: 75.5
+- family: PlantCAD1
+  label_pos: above
+  models:
+    - { name: PlantCAD1 l20, size: l20, params: 20.9e6 }
+    - { name: PlantCAD1 l24, size: l24, params: 43.6e6 }
+    - { name: PlantCAD1 l28, size: l28, params: 112.1e6 }
+    - { name: PlantCAD1 l32, size: l32, params: 225.4e6 }
+  tokens: 2.5165824e11
+  epochs: 89.6
+- family: PlantCAD2
+  label_pos: left
+  models:
+    - { name: PlantCAD2-S, size: S, params: 88.2e6 }
+    - { name: PlantCAD2-M, size: M, params: 311.2e6 }
+    - { name: PlantCAD2-L, size: L, params: 694.4e6 }
+  tokens: 4.02653184e12
+  epochs: 186
+  note: "Epochs relative to the de-duplicated HF corpus; the training run used an earlier revision with duplicated windows."
+- family: Botanic1
+  label_pos: right
+  models:
+    - { name: Botanic1-S, size: S, params: 317.9e6 }
+    - { name: Botanic1-M, size: M, params: 687.5e6 }
+    - { name: Botanic1-L, size: L, params: 2.111e9 }
+    - { name: Botanic1-XL, size: XL, params: 3.18e9, note: "Parameters from the paper (Fig. S38); checkpoint not counted." }
+  tokens: 3.146e11
+  epochs: 5.33
+  note: "Average over species; genome-length weighting gives small genomes more passes."
+- family: NTv3
+  label_pos: right
+  models:
+    - { name: NTv3_pretrained, size: "", params: 703.3e6 }
+  tokens: 5.95e12
+  epochs: 3.1
+  note: "3.1 epochs over the 1.8 T-token 8-kb training subset (stated); ≈0.74 nominal passes over all ≈8 T unique nt."

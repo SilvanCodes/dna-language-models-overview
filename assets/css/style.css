@@ -71,7 +71,7 @@ code {
 
 /* The comparison table: wider than the text column, scrolls sideways,
    model-name column stays pinned. */
-table {
+main > table {
   display: block;
   overflow-x: auto;
   width: calc(100vw - 2.5rem);
@@ -82,38 +82,95 @@ table {
   font-size: 0.85rem;
   line-height: 1.45;
 }
-th, td {
+main > table th, main > table td {
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--border);
   vertical-align: top;
   text-align: left;
 }
-thead th {
+main > table thead th {
   background: var(--bg-alt);
   white-space: nowrap;
 }
-tbody tr:nth-child(even) td { background: var(--bg-alt); }
-tbody tr:nth-child(odd) td { background: var(--bg); }
+main > table tbody tr:nth-child(even) td { background: var(--bg-alt); }
+main > table tbody tr:nth-child(odd) td { background: var(--bg); }
 
-th:first-child, td:first-child {
+main > table th:first-child, main > table td:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   min-width: 9rem;
   box-shadow: 1px 0 0 var(--border);
 }
-thead th:first-child { background: var(--bg-alt); }
+main > table thead th:first-child { background: var(--bg-alt); }
 
-th:nth-child(2),  td:nth-child(2)  { min-width: 24rem; }  /* Architecture */
-th:nth-child(3),  td:nth-child(3)  { min-width: 17rem; }  /* Objective */
-th:nth-child(4),  td:nth-child(4)  { min-width: 9rem; }   /* Parameters */
-th:nth-child(5),  td:nth-child(5)  { min-width: 10rem; }  /* Embedding dim */
-th:nth-child(6),  td:nth-child(6)  { min-width: 13rem; }  /* Vocab */
-th:nth-child(7),  td:nth-child(7)  { min-width: 11rem; }  /* Tokens */
-th:nth-child(8),  td:nth-child(8)  { min-width: 11rem; }  /* Epochs */
-th:nth-child(9),  td:nth-child(9)  { min-width: 15rem; }  /* Dataset size */
-th:nth-child(10), td:nth-child(10) { min-width: 22rem; }  /* Species */
-th:nth-child(11), td:nth-child(11) { min-width: 30rem; }  /* Sampling */
+main > table th:nth-child(2), main > table td:nth-child(2)  { min-width: 24rem; }  /* Architecture */
+main > table th:nth-child(3), main > table td:nth-child(3)  { min-width: 17rem; }  /* Objective */
+main > table th:nth-child(4), main > table td:nth-child(4)  { min-width: 9rem; }   /* Parameters */
+main > table th:nth-child(5), main > table td:nth-child(5)  { min-width: 10rem; }  /* Embedding dim */
+main > table th:nth-child(6), main > table td:nth-child(6)  { min-width: 13rem; }  /* Vocab */
+main > table th:nth-child(7), main > table td:nth-child(7)  { min-width: 11rem; }  /* Tokens */
+main > table th:nth-child(8), main > table td:nth-child(8)  { min-width: 11rem; }  /* Epochs */
+main > table th:nth-child(9), main > table td:nth-child(9)  { min-width: 15rem; }  /* Dataset size */
+main > table th:nth-child(10), main > table td:nth-child(10) { min-width: 22rem; }  /* Species */
+main > table th:nth-child(11), main > table td:nth-child(11) { min-width: 30rem; }  /* Sampling */
+
+/* Parameters vs tokens chart */
+.ptc {
+  position: relative;
+  margin: 1.5rem 0 2rem;
+  --ptc-series: #257de0;
+  --ptc-grid: #e7e7e7;
+  --ptc-axis: #c2c2c2;
+}
+@media (prefers-color-scheme: dark) {
+  .ptc { --ptc-series: #338ced; --ptc-grid: #262c36; --ptc-axis: #474f5a; }
+}
+.ptc-svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.ptc-grid line { stroke: var(--ptc-grid); stroke-width: 1; }
+.ptc-axis { stroke: var(--ptc-axis); stroke-width: 1; }
+.ptc-tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ptc-title { fill: var(--muted); font-size: 13px; }
+.ptc-family { fill: var(--fg); font-size: 13px; font-weight: 600; }
+.ptc-size { fill: var(--fg); font-size: 11px; }
+.ptc-bubble {
+  fill: var(--ptc-series);
+  fill-opacity: 0.28;
+  stroke: var(--ptc-series);
+  stroke-width: 2;
+}
+.ptc-legend-bg { fill: var(--bg); stroke: var(--ptc-grid); stroke-width: 1; }
+.ptc-legend-circle { fill: none; stroke: var(--muted); stroke-width: 1; }
+.ptc-hit { fill: transparent; cursor: pointer; outline: none; }
+.ptc-hit:focus-visible { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 3 3; }
+.ptc-tip {
+  position: absolute;
+  z-index: 5;
+  max-width: 18rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  pointer-events: none;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+.ptc-tip div { display: flex; justify-content: space-between; gap: 1rem; }
+.ptc-tip span { color: var(--muted); }
+.ptc-tip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ptc-tip p { margin: 0.35rem 0 0; color: var(--muted); }
+.ptc figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.85rem; }
+.ptc-data { margin-top: 0.75rem; font-size: 0.85rem; }
+.ptc-data summary { cursor: pointer; color: var(--link); }
+.ptc-data table { border-collapse: collapse; margin-top: 0.5rem; }
+.ptc-data th, .ptc-data td {
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
 
 footer {
   max-width: 60rem;

@@ -31,6 +31,9 @@ Then open http://127.0.0.1:4000/.
 |---|---|
 | `index.md` | The table and all notes (the page content) |
 | `_config.yml` | Site title, description, Markdown settings |
+| `_data/models.yml` | Data for the parameters-vs-tokens chart (parameters, tokens seen, epochs, notes) |
+| `_includes/params_tokens_chart.html` | Chart markup and its data table |
+| `assets/js/params_tokens_chart.js` | Draws the chart (plain SVG, no external libraries) |
 | `_layouts/default.html` | Page template with the section navigation |
 | `assets/css/style.css` | Styles: wide scrollable table with a pinned model column, light and dark mode |
 | `Gemfile` | Local preview with the same plugin set as GitHub Pages |

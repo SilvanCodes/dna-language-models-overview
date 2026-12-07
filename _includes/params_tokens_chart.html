@@ -1,0 +1,20 @@
+<figure class="ptc" id="ptc">
+  <div class="ptc-plot" role="img"
+       aria-label="Log-log bubble chart of model parameters against total tokens seen; bubble area is proportional to training epochs. The data table below lists every point."></div>
+  <div class="ptc-tip" hidden></div>
+  <figcaption>
+    Parameters against total tokens seen, both on log scales; bubble <strong>area</strong> is
+    proportional to epochs (sequences seen ÷ training windows). All sizes of a family share one
+    training recipe, so they sit on one row. NTv3 is plotted at 3.1 epochs over its 1.8 T-token
+    8-kb subset (≈0.74 passes over all ≈8 T). Hover or focus a bubble for details.
+  </figcaption>
+  <details class="ptc-data">
+    <summary>Data table</summary>
+    <table>
+      <thead><tr><th>Model</th><th>Parameters</th><th>Tokens seen</th><th>Epochs</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+</figure>
+<script type="application/json" id="ptc-data">{{ site.data.models | jsonify }}</script>
+<script src="{{ '/assets/js/params_tokens_chart.js' | relative_url }}"></script>
