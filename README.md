@@ -8,6 +8,12 @@ Hugging Face checkpoint or dataset, or confirmed in the model's code.
 
 The content is in [`index.md`](index.md) and is published as a GitHub Pages site.
 
+The page is laid out with [*Every Layout*](https://every-layout.dev) primitives from
+[elc](https://github.com/SilvanCodes/elc): prose sits in a Stack inside a Center, capped at
+the measure (60ch); the wide comparison table scrolls sideways in a Reel; spacing follows
+elc's modular scale (`--s-5` … `--s5`, ratio *e*). In `index.md` the sections are wrapped in
+`<div class="elc-…" markdown="1">` so kramdown still renders the Markdown inside them.
+
 ## Publishing
 
 1. Push this folder to a GitHub repository.
@@ -35,5 +41,6 @@ Then open http://127.0.0.1:4000/.
 | `_includes/params_tokens_chart.html` | Chart markup and its data table |
 | `assets/js/params_tokens_chart.js` | Draws the chart (plain SVG, no external libraries) |
 | `_layouts/default.html` | Page template with the section navigation |
-| `assets/css/style.css` | Styles: wide scrollable table with a pinned model column, light and dark mode |
+| `assets/css/elc.css` | Layout primitives (Stack, Center, Box, Cluster, Reel, …) after *Every Layout*, vendored unchanged from [SilvanCodes/elc](https://github.com/SilvanCodes/elc) |
+| `assets/css/style.css` | Site styles on top of elc: text column at the measure, the comparison table as a Reel with a pinned model column, chart, light and dark mode |
 | `Gemfile` | Local preview with the same plugin set as GitHub Pages |

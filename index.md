@@ -4,9 +4,14 @@ title: "DNA language models: pretraining characteristics"
 description: "GPN, PlantCAD1/2, Botanic1 and NTv3 compared: architecture, objective, parameters, tokens seen, epochs and pretraining corpora, checked against papers, checkpoints and code."
 ---
 
+<div class="elc-center" markdown="1">
+<div class="elc-stack prose" markdown="1">
+
 # DNA language models: pretraining characteristics
 
 Compiled 2026-12-07 from the papers, verified against the released checkpoints and pretraining corpora on Hugging Face, and cross-checked against each model's public code (see [Check against the code](#check-against-the-code)).
+
+<div class="elc-box callout" markdown="1">
 
 **Legend.**
 - Plain values are stated in the paper; the location is given in the notes.
@@ -16,10 +21,21 @@ Compiled 2026-12-07 from the papers, verified against the released checkpoints a
 - **ᶜ** marks a value confirmed in, or taken from, the model or training code (repos and commits in [Check against the code](#check-against-the-code)).
 - "″" means the same as the row above.
 
+</div>
+
+<div class="elc-box callout" markdown="1">
+
 **Definitions.**
 - *Embedding dim* is the model width d; per-nucleotide output width in brackets where it differs (see notes).
 - *Tokens seen* counts every input position processed: steps × sequences/step × sequence length. With 15% MLM masking, only about 15% of those positions enter the loss.
 - *Epochs* = sequences seen ÷ training windows in the corpus.
+
+</div>
+
+</div>
+</div>
+
+<div class="elc-reel table-reel" markdown="1">
 
 | Model | Architecture | Training objective | Parameters | Embedding dim | Vocab size | Total tokens seen | Epochs | Dataset size | Composition: species | Composition: sampling strategy |
 |---|---|---|---| --- | --- |---|---|---|---|---|
@@ -37,9 +53,21 @@ Compiled 2026-12-07 from the papers, verified against the released checkpoints a
 | Botanic1-XL | ″ 80 layers, d=1792 | ″ | 3.2B (Fig. S38: 3.18B) | 1792 | ″ | 314.6 × 10⁹ (100k steps × 384 seqs) | ″ | ″ | ″ | ″ |
 | **NTv3_pretrained** [5] | U-Net: 16-dim token embedding, kernel-15 conv stem (1024 ch) → initial 2× max-pool + 6 conv down-sampling blocks widening 1024→2048 ch (each followed by a 2× max-pool; 2⁷ = 128× compression) ᶜ → 14-layer transformer, d=2048, grouped-query attention (8 query / 2 KV heads, head dim 192), RoPE, gated FFN ᶜ → 7 up-sampling blocks with U-Net skips back to 1 bp ᶜ; single-nt tokens; input any multiple of 128 bp, up to 2²⁰ = 1,048,576 bp | MLM 15% (BERT 80/10/10); loss normalised by all non-padding positions | 703M (docs: 703,349,146 ⁱ; HF safetensors 703,401,865 ᴴ) | 2048 (transformer); per-bp output 1024 ⁱᶜ | 11: `<unk> <pad> <mask> <cls> <eos> <bos> A T C G N` (6 special, then bases at ids 6–10); uppercase only | ≈5.95 × 10¹² ᴰ (5.6 T at 8 kb + 7 × 50 B length extension) | 3.1 over the 1.8 T 8-kb subset; ≈0.74 ᴰ nominal passes over all ≈8 T unique nt | ≈8 T unique nt from OpenGenome2 (8.84 T): 6.2 T whole eukaryotic genomes (sequences > 32 kb) + 1.8 T other subsets (sequences ≥ 1 kb) | OpenGenome2: >128,000 genomes from all domains of life (prokaryotic and eukaryotic genomes, metagenomes, organelles, mRNA/ncRNA transcripts, viral sequences) | **Two-stage curriculum.** (1) 5.6 T tokens at 1–8 kb on OpenGenome2 *without* whole eukaryotic genomes (gene-enriched), length bins weighted by their token share. (2) 7 × ~50 B-token length-doubling stages, 16 kb → 1 Mb: the new length gets 40% weight, every length ≥ 5%, and ≤ 2 kb is dropped from 262 kb on. Whole eukaryotic genomes are added in this phase. Two complementary non-overlapping tilings (no padding); the original OpenGenome2 train/val/test splits |
 
+</div>
+
+<div class="elc-center chart-section" markdown="1">
+<div class="elc-stack prose" markdown="1">
+
 ## Parameters vs tokens seen
 
+</div>
+
 {% include params_tokens_chart.html %}
+
+</div>
+
+<div class="elc-center" markdown="1">
+<div class="elc-stack prose" markdown="1">
 
 ## How the numbers were derived
 
@@ -199,19 +227,22 @@ Checked 2026-12-07 by reading the code (nothing was executed) at these commits: 
 
 ## References
 1. **GPN.** Benegas G, Batra SS, Song YS. *DNA language models are powerful predictors of genome-wide variant effects.* bioRxiv 2022, doi:[10.1101/2022.08.22.504706](https://doi.org/10.1101/2022.08.22.504706); PNAS 120(44):e2311219120 (2023), doi:[10.1073/pnas.2311219120](https://doi.org/10.1073/pnas.2311219120).
-   - Code: https://github.com/songlab-cal/gpn. Published-run scripts are at tag [`analysis-archive-2026-08-18`](https://github.com/songlab-cal/gpn/tree/analysis-archive-2026-08-18/analysis/gpn_arabidopsis).
-   - Model: https://huggingface.co/songlab/gpn-brassicales; corpus: https://huggingface.co/datasets/songlab/genomes-brassicales-balanced-v1
+   - Code: <https://github.com/songlab-cal/gpn>. Published-run scripts are at tag [`analysis-archive-2026-08-18`](https://github.com/songlab-cal/gpn/tree/analysis-archive-2026-08-18/analysis/gpn_arabidopsis).
+   - Model: <https://huggingface.co/songlab/gpn-brassicales>; corpus: <https://huggingface.co/datasets/songlab/genomes-brassicales-balanced-v1>
 2. **PlantCAD1 / PlantCaduceus.** Zhai J, Gokaslan A, Schiff Y, … Buckler ES, Kuleshov V. *Cross-species modeling of plant genomes at single nucleotide resolution using a pre-trained DNA language model.* bioRxiv 2024, doi:[10.1101/2024.06.04.596709](https://doi.org/10.1101/2024.06.04.596709); PNAS 122(24):e2421738122 (2025), doi:[10.1073/pnas.2421738122](https://doi.org/10.1073/pnas.2421738122).
-   - Code: https://github.com/plantcad/plantcad (formerly `kuleshov-group/PlantCaduceus`, which now redirects there).
-   - Models: https://huggingface.co/collections/kuleshov-group/plantcaduceus-512bp-len-665a229ee098db706a55e44a; corpus: https://huggingface.co/datasets/kuleshov-group/Angiosperm_16_genomes
+   - Code: <https://github.com/plantcad/plantcad> (formerly `kuleshov-group/PlantCaduceus`, which now redirects there).
+   - Models: <https://huggingface.co/collections/kuleshov-group/plantcaduceus-512bp-len-665a229ee098db706a55e44a>; corpus: <https://huggingface.co/datasets/kuleshov-group/Angiosperm_16_genomes>
 3. **PlantCAD2.** Zhai J, Gokaslan A, Hsu S-K, … Kuleshov V, Buckler ES. *PlantCAD2: A Long-Context DNA Language Model for Cross-Species Functional Annotation in Angiosperms.* bioRxiv 2025, doi:[10.1101/2025.08.27.672609](https://doi.org/10.1101/2025.08.27.672609) (version of 2025-12-23); published in *Cell Genomics* (2026), doi:[10.1016/j.xgen.2026.101329](https://doi.org/10.1016/j.xgen.2026.101329) (per the repo README; the journal version was not read).
-   - Code: https://github.com/plantcad/plantcad (same repo as PlantCAD1).
-   - Models: https://huggingface.co/collections/kuleshov-group/plantcad2-67e437e241a382671371a572; corpus: https://huggingface.co/datasets/plantcad/Angiosperm_65_genomes_8192bp
+   - Code: <https://github.com/plantcad/plantcad> (same repo as PlantCAD1).
+   - Models: <https://huggingface.co/collections/kuleshov-group/plantcad2-67e437e241a382671371a572>; corpus: <https://huggingface.co/datasets/plantcad/Angiosperm_65_genomes_8192bp>
 4. **Botanic1.** Barozet A, Cabeli V, Ogier du Terrail J, Rukhovich A, … Strouk L. *BOTANIC-1: a series of long-context plant genomic foundation models in the agentic era.* bioRxiv 2026, doi:[10.64898/2026.09.04.749355](https://doi.org/10.64898/2026.09.04.749355).
-   - Code: no GitHub repository. The model code ships as HF remote code in https://huggingface.co/living-models/Botanic1-S (and -M/-L/-XL); the report Space is https://huggingface.co/spaces/living-models/botanic1-report.
-   - Corpus (gated): https://huggingface.co/datasets/living-models/Botanic1-pretraining
+   - Code: no GitHub repository. The model code ships as HF remote code in <https://huggingface.co/living-models/Botanic1-S> (and -M/-L/-XL); the report Space is <https://huggingface.co/spaces/living-models/botanic1-report>.
+   - Corpus (gated): <https://huggingface.co/datasets/living-models/Botanic1-pretraining>
 5. **NTv3.** Boshar S, Evans B, Tang Z, Adel Y, Bornachot Y, … de Almeida BP, Pierrot T. *A multispecies foundation model for genome function prediction, gene annotation and sequence design.* bioRxiv, doi:[10.64898/2025.12.22.695963](https://doi.org/10.64898/2025.12.22.695963).
    - **v2** (posted 2026-10-29) describes `NTv3_pretrained`.
    - **v1** (2025-12-25; titled *A foundational model for joint sequence-function multi-species modeling at scale for long-range genomic prediction*) describes the `_pre` models; read via Europe PMC PPR1230501.
-   - Code: https://github.com/instadeepai/nucleotide-transformer (JAX package `nucleotide_transformer_v3`); model docs: https://github.com/instadeepai/nucleotide-transformer/blob/main/docs/nucleotide_transformer_v3.md
-   - Model (gated; PyTorch remote code + Flax weights): https://huggingface.co/InstaDeepAI/NTv3_pretrained. The `_pre` code is at commit [`2dc37b8`](https://github.com/instadeepai/nucleotide-transformer/tree/2dc37b86e16a6970fbc731751f7719d9f676f7f9).
+   - Code: <https://github.com/instadeepai/nucleotide-transformer> (JAX package `nucleotide_transformer_v3`); model docs: <https://github.com/instadeepai/nucleotide-transformer/blob/main/docs/nucleotide_transformer_v3.md>
+   - Model (gated; PyTorch remote code + Flax weights): <https://huggingface.co/InstaDeepAI/NTv3_pretrained>. The `_pre` code is at commit [`2dc37b8`](https://github.com/instadeepai/nucleotide-transformer/tree/2dc37b86e16a6970fbc731751f7719d9f676f7f9).
+
+</div>
+</div>

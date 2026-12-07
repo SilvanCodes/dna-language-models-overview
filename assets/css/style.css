@@ -1,3 +1,12 @@
+/* Site styles on top of elc.css (Every Layout primitives).
+ * Spacing uses elc's modular scale (--s-5 ... --s5, ratio e); text is capped
+ * at elc's --measure (60ch). Page structure:
+ *   main.elc-stack            sections, --s1 apart
+ *     div.elc-center > div.elc-stack.prose    text column
+ *     div.elc-reel.table-reel                 the wide comparison table
+ *     div.elc-center.chart-section            heading column + wider figure
+ */
+
 :root {
   --fg: #1f2328;
   --muted: #59636e;
@@ -6,6 +15,8 @@
   --border: #d1d9e0;
   --link: #0969da;
   --code-bg: rgba(129, 139, 152, 0.15);
+  --border-thin: 1px;
+  --header-offset: calc(var(--s1) + var(--s0));
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -19,106 +30,150 @@
   }
 }
 
-* { box-sizing: border-box; }
+/* ---- Global (universal) styles ---- */
 
-body {
-  margin: 0;
+html {
   color: var(--fg);
   background: var(--bg);
-  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+  font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
         Helvetica, Arial, sans-serif;
-}
-
-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
 }
 
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 h1, h2, h3 { line-height: 1.25; }
-h1 { font-size: 2rem; margin-top: 0.5rem; }
-h2 {
-  margin-top: 2.5rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid var(--border);
-}
-h2, h3 { scroll-margin-top: 3.5rem; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.15rem; }
+h2, h3 { scroll-margin-top: var(--header-offset); }
 
 code {
   font: 0.85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   background: var(--code-bg);
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
+  padding: 0 var(--s-2);
+  border-radius: var(--s-2);
 }
 
-/* Sticky section navigation */
-.site-nav {
+/* ---- Header: sticky Cluster of section links ---- */
+
+.site-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  justify-content: center;
-  padding: 0.6rem 1rem;
-  font-size: 0.9rem;
+  padding: var(--s-1) var(--s0);
   background: var(--bg-alt);
-  border-bottom: 1px solid var(--border);
+  border-block-end: var(--border-thin) solid var(--border);
+}
+.site-nav {
+  --cluster-gap: var(--s-2) var(--s0);
+  --cluster-justify-content: center;
+  font-size: 0.9rem;
 }
 
-/* The comparison table: wider than the text column, scrolls sideways,
-   model-name column stays pinned. */
-main > table {
-  display: block;
-  overflow-x: auto;
-  width: calc(100vw - 2.5rem);
-  max-width: 120rem;
-  margin: 1.5rem 0 1.5rem 50%;
-  transform: translateX(-50%);
+/* ---- Main: Stack of sections ---- */
+
+.site-main {
+  --stack-margin: var(--s1);
+  padding: var(--s1) var(--s0);
+}
+
+/* elc-center uses margin-inline: auto, which in a flex column (the Stack)
+   shrink-wraps the Center to its content. Give each Center the full width
+   so it centres its column instead of collapsing to it. */
+.site-main > .elc-center { inline-size: 100%; }
+
+/* ---- Prose column (Stack inside a Center) ---- */
+
+.prose {
+  inline-size: 100%;
+  max-inline-size: var(--measure);
+  overflow-wrap: break-word;
+}
+.prose > h2 {
+  margin-block-start: var(--s1);
+  padding-block-end: var(--s-2);
+  border-block-end: var(--border-thin) solid var(--border);
+}
+.prose > h2:first-child { margin-block-start: 0; }
+.prose > h3 { margin-block-start: calc(var(--s0) + var(--s-1)); }
+.prose ul,
+.prose ol { padding-inline-start: calc(var(--s0) * 1.5); }
+.prose li + li,
+.prose li > ul,
+.prose li > ol { margin-block-start: var(--s-1); }
+
+/* Legend / definitions: Box. Not a Stack itself (elc stacks don't nest
+   directly), so it spaces its own children. */
+.callout {
+  --box-padding: var(--s0);
+  --box-border-width: var(--border-thin);
+  border-color: var(--border);
+  background: var(--bg-alt);
+}
+.callout > * + * { margin-block-start: var(--s-1); }
+.callout a { color: var(--link); }
+
+/* ---- The comparison table: Reel (scrolls sideways, page stays still) ---- */
+
+.table-reel {
+  --reel-padding: var(--s0);
+  border: var(--border-thin) solid var(--border);
+  /* Visible scrollbar for affordance (Every Layout, "The Reel"). */
+  scrollbar-color: var(--muted) var(--bg-alt);
+}
+.table-reel > table {
+  max-inline-size: none;
   border-collapse: collapse;
   font-size: 0.85rem;
   line-height: 1.45;
 }
-main > table th, main > table td {
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border);
+.table-reel th,
+.table-reel td {
+  max-inline-size: none;
+  padding: var(--s-1);
+  border: var(--border-thin) solid var(--border);
   vertical-align: top;
   text-align: left;
 }
-main > table thead th {
-  background: var(--bg-alt);
-  white-space: nowrap;
-}
-main > table tbody tr:nth-child(even) td { background: var(--bg-alt); }
-main > table tbody tr:nth-child(odd) td { background: var(--bg); }
+.table-reel thead th { background: var(--bg-alt); white-space: nowrap; }
+.table-reel tbody tr:nth-child(even) td { background: var(--bg-alt); }
+.table-reel tbody tr:nth-child(odd) td { background: var(--bg); }
 
-main > table th:first-child, main > table td:first-child {
+/* Model column stays pinned while the Reel scrolls. */
+.table-reel th:first-child,
+.table-reel td:first-child {
   position: sticky;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 1;
-  min-width: 9rem;
-  box-shadow: 1px 0 0 var(--border);
+  min-inline-size: 9rem;
+  box-shadow: var(--border-thin) 0 0 var(--border);
 }
-main > table thead th:first-child { background: var(--bg-alt); }
+.table-reel thead th:first-child { background: var(--bg-alt); }
 
-main > table th:nth-child(2), main > table td:nth-child(2)  { min-width: 24rem; }  /* Architecture */
-main > table th:nth-child(3), main > table td:nth-child(3)  { min-width: 17rem; }  /* Objective */
-main > table th:nth-child(4), main > table td:nth-child(4)  { min-width: 9rem; }   /* Parameters */
-main > table th:nth-child(5), main > table td:nth-child(5)  { min-width: 10rem; }  /* Embedding dim */
-main > table th:nth-child(6), main > table td:nth-child(6)  { min-width: 13rem; }  /* Vocab */
-main > table th:nth-child(7), main > table td:nth-child(7)  { min-width: 11rem; }  /* Tokens */
-main > table th:nth-child(8), main > table td:nth-child(8)  { min-width: 11rem; }  /* Epochs */
-main > table th:nth-child(9), main > table td:nth-child(9)  { min-width: 15rem; }  /* Dataset size */
-main > table th:nth-child(10), main > table td:nth-child(10) { min-width: 22rem; }  /* Species */
-main > table th:nth-child(11), main > table td:nth-child(11) { min-width: 30rem; }  /* Sampling */
+.table-reel th:nth-child(2),  .table-reel td:nth-child(2)  { min-inline-size: 24rem; } /* Architecture */
+.table-reel th:nth-child(3),  .table-reel td:nth-child(3)  { min-inline-size: 17rem; } /* Objective */
+.table-reel th:nth-child(4),  .table-reel td:nth-child(4)  { min-inline-size: 9rem; }  /* Parameters */
+.table-reel th:nth-child(5),  .table-reel td:nth-child(5)  { min-inline-size: 10rem; } /* Embedding dim */
+.table-reel th:nth-child(6),  .table-reel td:nth-child(6)  { min-inline-size: 13rem; } /* Vocab */
+.table-reel th:nth-child(7),  .table-reel td:nth-child(7)  { min-inline-size: 11rem; } /* Tokens */
+.table-reel th:nth-child(8),  .table-reel td:nth-child(8)  { min-inline-size: 11rem; } /* Epochs */
+.table-reel th:nth-child(9),  .table-reel td:nth-child(9)  { min-inline-size: 15rem; } /* Dataset size */
+.table-reel th:nth-child(10), .table-reel td:nth-child(10) { min-inline-size: 22rem; } /* Species */
+.table-reel th:nth-child(11), .table-reel td:nth-child(11) { min-inline-size: 30rem; } /* Sampling */
+
+/* ---- Chart section: heading in the text column, figure 1.5 measures wide ---- */
+
+.chart-section .ptc {
+  inline-size: 100%;
+  max-inline-size: calc(var(--measure) * 1.5);
+  margin-block-start: var(--s0);
+}
+.chart-section .ptc svg { max-inline-size: none; }
 
 /* Parameters vs tokens chart */
 .ptc {
   position: relative;
-  margin: 1.5rem 0 2rem;
   --ptc-series: #257de0;
   --ptc-grid: #e7e7e7;
   --ptc-axis: #c2c2c2;
@@ -147,7 +202,7 @@ main > table th:nth-child(11), main > table td:nth-child(11) { min-width: 30rem;
   position: absolute;
   z-index: 5;
   max-width: 18rem;
-  padding: 0.5rem 0.7rem;
+  padding: var(--s-1) calc(var(--s-1) * 2);
   font-size: 0.8rem;
   line-height: 1.4;
   pointer-events: none;
@@ -160,11 +215,11 @@ main > table th:nth-child(11), main > table td:nth-child(11) { min-width: 30rem;
 .ptc-tip div { display: flex; justify-content: space-between; gap: 1rem; }
 .ptc-tip span { color: var(--muted); }
 .ptc-tip b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.ptc-tip p { margin: 0.35rem 0 0; color: var(--muted); }
-.ptc figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.85rem; }
-.ptc-data { margin-top: 0.75rem; font-size: 0.85rem; }
+.ptc-tip p { margin-block-start: var(--s-1); color: var(--muted); }
+.ptc figcaption { margin-block-start: var(--s-1); color: var(--muted); font-size: 0.85rem; }
+.ptc-data { margin-block-start: var(--s-1); font-size: 0.85rem; }
 .ptc-data summary { cursor: pointer; color: var(--link); }
-.ptc-data table { border-collapse: collapse; margin-top: 0.5rem; }
+.ptc-data table { border-collapse: collapse; margin-block-start: var(--s-1); }
 .ptc-data th, .ptc-data td {
   padding: 0.25rem 0.75rem;
   border-bottom: 1px solid var(--border);
@@ -172,11 +227,12 @@ main > table th:nth-child(11), main > table td:nth-child(11) { min-width: 30rem;
   font-variant-numeric: tabular-nums;
 }
 
-footer {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1rem 1.25rem 2rem;
+/* ---- Footer ---- */
+
+.site-footer {
+  --center-padding-inline: var(--s0);
+  padding-block: var(--s0) var(--s1);
   color: var(--muted);
   font-size: 0.85rem;
-  border-top: 1px solid var(--border);
+  border-block-start: var(--border-thin) solid var(--border);
 }

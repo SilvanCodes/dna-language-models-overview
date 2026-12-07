@@ -4,24 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% seo %}
+  <link rel="stylesheet" href="{{ '/assets/css/elc.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 </head>
 <body>
-  <nav class="site-nav">
-    <a href="#parameters-vs-tokens-seen">Parameters vs tokens</a>
-    <a href="#how-the-numbers-were-derived">How the numbers were derived</a>
-    <a href="#embedding-dimension-and-vocabulary-size">Embedding dim &amp; vocab</a>
-    <a href="#check-against-the-code">Check against the code</a>
-    <a href="#other-notes-and-inconsistencies">Other notes</a>
-    <a href="#references">References</a>
-  </nav>
-  <main>
+  <header class="site-header">
+    <nav class="elc-cluster site-nav" aria-label="Sections">
+      <a href="#parameters-vs-tokens-seen">Parameters vs tokens</a>
+      <a href="#how-the-numbers-were-derived">How the numbers were derived</a>
+      <a href="#embedding-dimension-and-vocabulary-size">Embedding dim &amp; vocab</a>
+      <a href="#check-against-the-code">Check against the code</a>
+      <a href="#other-notes-and-inconsistencies">Other notes</a>
+      <a href="#references">References</a>
+    </nav>
+  </header>
+  <!-- Stack of sections: prose and chart sit in a Center, the wide table in a Reel. -->
+  <main class="elc-stack site-main">
     {{ content }}
   </main>
-  <footer>
-    {% if site.github.repository_url %}
-    Source: <a href="{{ site.github.repository_url }}">{{ site.github.repository_nwo }}</a>
-    {% endif %}
+  {% if site.github.repository_url %}
+  <footer class="elc-center site-footer">
+    <p>Source: <a href="{{ site.github.repository_url }}">{{ site.github.repository_nwo }}</a></p>
   </footer>
+  {% endif %}
 </body>
 </html>
