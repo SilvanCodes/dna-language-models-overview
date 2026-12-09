@@ -9,7 +9,7 @@ description: "GPN, PlantCAD1/2, Botanic1 and NTv3 compared: architecture, object
 
 # DNA language models: pretraining characteristics
 
-Compiled 2026-12-07 from the papers, verified against the released checkpoints and pretraining corpora on Hugging Face, and cross-checked against each model's public code (see [Check against the code](#check-against-the-code)).
+Compiled 2026-12-07 from the papers, verified against the released checkpoints and pretraining corpora on Hugging Face, and cross-checked against each model's public code (see [Check against the code](#check-against-the-code)). The gated `NTv3_pretrained` checkpoint and its PyTorch code were checked on 2026-12-09.
 
 <div class="elc-box callout" markdown="1">
 
@@ -51,7 +51,7 @@ Compiled 2026-12-07 from the papers, verified against the released checkpoints a
 | Botanic1-M | ″ 52 layers, d=1024 | ″ | 688M (ᴴ 687.5M) | 1024 | ″ | ″ | ″ | ″ | ″ | ″ |
 | Botanic1-L | ″ 72 layers, d=1536 | ″ | 2.1B (ᴴ 2.111B) | 1536 | ″ | ″ | ″ | ″ | ″ | ″ |
 | Botanic1-XL | ″ 80 layers, d=1792 | ″ | 3.2B (Fig. S38: 3.18B) | 1792 | ″ | 314.6 × 10⁹ (100k steps × 384 seqs) | ″ | ″ | ″ | ″ |
-| **NTv3_pretrained** [5] | U-Net: 16-dim token embedding, kernel-15 conv stem (1024 ch) → initial 2× max-pool + 6 conv down-sampling blocks widening 1024→2048 ch (each followed by a 2× max-pool; 2⁷ = 128× compression) ᶜ → 14-layer transformer, d=2048, grouped-query attention (8 query / 2 KV heads, head dim 192), RoPE, gated FFN ᶜ → 7 up-sampling blocks with U-Net skips back to 1 bp ᶜ; single-nt tokens; input any multiple of 128 bp, up to 2²⁰ = 1,048,576 bp | MLM 15% (BERT 80/10/10); loss normalised by all non-padding positions | 703M (docs: 703,349,146 ⁱ; HF safetensors 703,401,865 ᴴ) | 2048 (transformer); per-bp output 1024 ⁱᶜ | 11: `<unk> <pad> <mask> <cls> <eos> <bos> A T C G N` (6 special, then bases at ids 6–10); uppercase only | ≈5.95 × 10¹² ᴰ (5.6 T at 8 kb + 7 × 50 B length extension) | 3.1 over the 1.8 T 8-kb subset; ≈0.74 ᴰ nominal passes over all ≈8 T unique nt | ≈8 T unique nt from OpenGenome2 (8.84 T): 6.2 T whole eukaryotic genomes (sequences > 32 kb) + 1.8 T other subsets (sequences ≥ 1 kb) | OpenGenome2: >128,000 genomes from all domains of life (prokaryotic and eukaryotic genomes, metagenomes, organelles, mRNA/ncRNA transcripts, viral sequences) | **Two-stage curriculum.** (1) 5.6 T tokens at 1–8 kb on OpenGenome2 *without* whole eukaryotic genomes (gene-enriched), length bins weighted by their token share. (2) 7 × ~50 B-token length-doubling stages, 16 kb → 1 Mb: the new length gets 40% weight, every length ≥ 5%, and ≤ 2 kb is dropped from 262 kb on. Whole eukaryotic genomes are added in this phase. Two complementary non-overlapping tilings (no padding); the original OpenGenome2 train/val/test splits |
+| **NTv3_pretrained** [5] | U-Net: 16-dim token embedding, kernel-15 conv stem (1024 ch) → initial 2× max-pool + 6 conv down-sampling blocks widening 1024→2048 ch (each followed by a 2× max-pool; 2⁷ = 128× compression) ᶜ → 14-layer transformer, d=2048, grouped-query attention (8 query / 2 KV heads, head dim 192), RoPE, GeGLU FFN (hidden 2,730) ᶜ → 7 up-sampling blocks with U-Net skips back to 1 bp ᶜ; conv blocks normalised by an RMS batch norm with a running variance ᶜ; single-nt tokens; input any multiple of 128 bp, up to 2²⁰ = 1,048,576 bp | MLM 15% (BERT 80/10/10); loss normalised by all non-padding positions | 703M (ᴴ 703,349,146 trainable; the docs and model card agree) | 2048 (transformer); per-bp output 1024 ᴴᶜ | 11: `<unk> <pad> <mask> <cls> <eos> <bos> A T C G N` (6 special, then bases at ids 6–10) ᴴ; uppercase only, no case folding ᶜ | ≈5.95 × 10¹² ᴰ (5.6 T at 8 kb + 7 × 50 B length extension) | 3.1 over the 1.8 T 8-kb subset; ≈0.74 ᴰ nominal passes over all ≈8 T unique nt | ≈8 T unique nt from OpenGenome2 (8.84 T): 6.2 T whole eukaryotic genomes (sequences > 32 kb) + 1.8 T other subsets (sequences ≥ 1 kb) | OpenGenome2: >128,000 genomes from all domains of life (prokaryotic and eukaryotic genomes, metagenomes, organelles, mRNA/ncRNA transcripts, viral sequences) | **Two-stage curriculum.** (1) 5.6 T tokens at 1–8 kb on OpenGenome2 *without* whole eukaryotic genomes (gene-enriched), length bins weighted by their token share. (2) 7 × ~50 B-token length-doubling stages, 16 kb → 1 Mb: the new length gets 40% weight, every length ≥ 5%, and ≤ 2 kb is dropped from 262 kb on. Whole eukaryotic genomes are added in this phase. Two complementary non-overlapping tilings (no padding); the original OpenGenome2 train/val/test splits |
 
 </div>
 
@@ -116,6 +116,11 @@ Compiled 2026-12-07 from the papers, verified against the released checkpoints a
 - **Which checkpoint.** The table describes `InstaDeepAI/NTv3_pretrained`, the current single-size backbone. Its source is **preprint v2** (dated 2026-10-28, posted 2026-10-29).
   - v2 describes only this 703M backbone ("approximately 703 million trainable parameters", §4.1.1, p.21).
   - The 2025 `NTv3_{8M,100M,650M}_pre` checkpoints belong to preprint v1 and use a different architecture.
+- **Parameters.** `model.safetensors` (HF revision `fd58207`) holds 703,401,872 float32 values in 504 tensors:
+  - **703,349,146 trainable parameters.** This matches the model card, InstaDeep's docs and the `num_parameters` recorded in `jax_model/hyperparameters.json`, and fits the paper's "approximately 703 million".
+  - **52,726 running-variance values** (`var_ema`) of the conv blocks' RMS batch norms. These are non-trainable buffers.
+  - The Hub's file-level count, 703,401,865, includes the buffers but leaves out the 7 scalar decoder `residual_scale` parameters, so it matches neither figure.
+  - The checkpoint's internal name is `new_ntv3_650M_pretrained_le_1mb` (`le` = length extension). Despite the "650M" in that name, the model has 703M parameters.
 - **Tokens seen.**
   - §4.2.5 (p.28): "The 8kb-training phase was run for 5.6 trillion (T) tokens".
   - §4.2.6: "seven stages, each consisting of ∼50 billion (B) tokens".
@@ -158,10 +163,10 @@ Compiled 2026-12-07 from the papers, verified against the released checkpoints a
   - v2 §4.1.1: "Pre-training used an 11-token vocabulary: six special tokens followed by the five nucleotide symbols in the order A, T, C, G, N at indices 6 to 10". The docs give the order `<unk> <pad> <mask> <cls> <eos> <bos>` for the specials.
   - The transformer trunk is 2048 wide.
   - The decoder narrows back to the stem width, so the per-base output is 1024 wide. The docs confirm `embedding`: `(batch, L, 1024)` and `after_transformer_embedding`: `(batch, L/128, 2048)`.
-  - The vocabulary is uppercase only, and, unlike the GPN/PlantCAD/Botanic1 tokenizers, the NTv3 tokenizer does not fold case: a lowercase base becomes `<unk>`. Soft-masked input must therefore be upper-cased first. Upper-cased, the model sees plain ACGTN and no repeat information. IUPAC codes are not in the vocabulary: the tokenizer maps them to `<unk>`, and InstaDeep recommends mapping them to `N` beforehand.
+  - The vocabulary is uppercase only, and, unlike the GPN/PlantCAD/Botanic1 tokenizers, the NTv3 tokenizer does not fold case: a lowercase base becomes `<unk>` (`tokenization_ntv3.py` splits into characters and maps anything outside `vocab.json` to `<unk>`). Soft-masked input must therefore be upper-cased first. Upper-cased, the model sees plain ACGTN and no repeat information. IUPAC codes are not in the vocabulary: the tokenizer maps them to `<unk>`, and InstaDeep recommends mapping them to `N` beforehand.
 
 ## Check against the code
-Checked 2026-12-07 by reading the code (nothing was executed) at these commits: GitHub `songlab-cal/gpn` (main `dc5fd28`, plus tag `analysis-archive-2026-08-18`), `plantcad/plantcad` (main `5f28c15`) and `instadeepai/nucleotide-transformer` (main `b8338ef`). The HF remote code and configs were read from the model repositories on Hugging Face.
+Checked 2026-12-07 by reading the code (nothing was executed) at these commits: GitHub `songlab-cal/gpn` (main `dc5fd28`, plus tag `analysis-archive-2026-08-18`), `plantcad/plantcad` (main `5f28c15`) and `instadeepai/nucleotide-transformer` (main `b8338ef`). The HF remote code and configs were read from the model repositories on Hugging Face; for the gated `InstaDeepAI/NTv3_pretrained` this was done on 2026-12-09, at revision `fd58207`.
 ✓ = code agrees with the table. ✗ = code or repository disagrees with the paper; the table follows the code or checkpoint. ? = not checkable in public code.
 
 **GPN.** The published model code is `src/gpn/ss/model.py` (`ConvNetConfig`, `ConvNetForMaskedLM`). The published training run is `analysis/gpn_arabidopsis/train.sh` + `train_secondpart.sh` + `config.yaml` at the archive tag.
@@ -201,12 +206,24 @@ Checked 2026-12-07 by reading the code (nothing was executed) at these commits: 
 - ? The manifest has `annotation_qc: false`, although the paper describes a 3,000–300,000 gene-record QC; an `_annotation_qc_audit.csv` ships with the corpus. Not resolved.
 - ? Training objective, loss weighting, optimiser and step counts: the training stack is not public.
 
-**NTv3_pretrained.** The JAX package `nucleotide_transformer_v3` (`config.py`, `model.py`, `layers.py`, `tokenizers.py`) in `instadeepai/nucleotide-transformer`. The PyTorch remote code in the gated HF repo was not checked.
+**NTv3_pretrained.** The JAX package `nucleotide_transformer_v3` (`config.py`, `model.py`, `layers.py`, `tokenizers.py`) in `instadeepai/nucleotide-transformer`, and the gated HF repo at revision `fd58207`: `config.json`, `configuration_ntv3.py`, `modeling_ntv3.py`, `tokenization_ntv3.py`, `vocab.json`, `jax_model/hyperparameters.json`, and the `model.safetensors` header.
 - ✓ `NTv3Config` defaults: `token_embed_dim 16`, `conv_init_embed_dim 1024`, `embed_dim 2048`, `num_downsamples 6`, `num_layers 14`, `attention_heads 8`, `num_kv_heads 2`, `key_size 192`. `encoder_channels` = [1024, 1194, 1365, 1536, 1706, 1877, 2048].
 - ✓ `total_downsampling = 2 ** (num_downsamples + 1)` = 128. The forward pass is an initial 2× max-pool, then a 2× max-pool after each of the 6 encoder blocks.
 - ✓ The decoder has `num_downsamples + 1` = **7** up-sampling blocks, one more than the 6 encoder blocks because it also undoes the initial pool. Its last skip has 1024 channels, so the 1-bp output is 1024 wide ✓.
 - ✓ Tokenizer: special tokens `<unk> <pad> <mask> <cls> <eos> <bos>` come first, then the standard tokens.
-- **Precision:** the config's per-module compute dtypes (`stem`, `down_convolution`, `up_convolution`, `transformer_qkvo`, `transformer_ffn`) all default to float32. bf16 is applied only by the loader (`use_bf16_compute=True` by default).
+- ✓ HF `config.json` and `jax_model/hyperparameters.json` match these defaults exactly (`alphabet_size 11`, `pad_token_id 1`, `mask_token_id 2`, `value_size 192`, no conditioning). `released_sequence_length` is 1,048,576.
+- ✓ PyTorch forward pass (`modeling_ntv3.py`):
+  - Token embedding (11 × 16), then a stem of a kernel-15 conv to 1024 channels plus a residual width-5 standardised conv.
+  - An initial 2× max-pool, then 6 encoder blocks, each of two width-5 standardised convs, with the residual zero-padded to the wider channel count and a 2× max-pool after the block.
+  - 14 × (GQA + GeGLU FFN, both pre- and post-normed with RMSNorm), then a final RMSNorm.
+  - 7 decoder blocks that up-sample by `repeat_interleave(2)` and add a pointwise-projected U-Net skip.
+  - LM head: tanh-GELU, then a linear layer 1024 → 11 on the per-base output.
+- ✓ GQA: 8 query / 2 KV heads of 192, per-head LayerNorm on Q, K and V, and scaled dot-product attention with scale 1/√192. FFN: GeGLU with hidden width ⌊4·2048/3⌋ = 2,730.
+- **RoPE detail not in the table.** RoPE rotates interleaved pairs and uses a "genomic" frequency schedule, `1 / (arange(F) + geomspace(1, 8192 − F + 1, F))` with F = 96. The schedule is fixed by `MAX_POSITION 8192`, which is the bottleneck length of a 2²⁰-bp input (2²⁰ / 128).
+- **Normalisation detail not in the table.** Every conv block is `RMSBatchNorm → sigmoid(1.702x)·x → conv`. The norm is batch norm without mean-centring, and it keeps an EMA running variance (momentum 0.999) that is used at inference. Those buffers are the 52,726 extra values in the safetensors file.
+- ✓ Tokenizer (`tokenization_ntv3.py`): character-level, with the 11-token `vocab.json`. It does not fold case, maps every other character to `<unk>` and adds no special tokens by default.
+- **Padding.** `attention_mask` is accepted but ignored. The model masks attention only on 128-bp bottleneck blocks that consist entirely of `<pad>`.
+- **Precision:** the HF weights and `config.json` are float32, every per-module dtype in `jax_model/hyperparameters.json` is float32, and the PyTorch code has no reduced-precision switch: norms and conv-kernel standardisation are computed in at least float32. In the JAX package, the config's per-module compute dtypes (`stem`, `down_convolution`, `up_convolution`, `transformer_qkvo`, `transformer_ffn`) all default to float32. bf16 is applied only by the loader (`use_bf16_compute=True` by default).
 - ? Pre-training code (masking, schedule, data sampling) is not public; those values come from the paper.
 
 ## Other notes and inconsistencies
@@ -242,7 +259,7 @@ Checked 2026-12-07 by reading the code (nothing was executed) at these commits: 
    - **v2** (posted 2026-10-29) describes `NTv3_pretrained`.
    - **v1** (2025-12-25; titled *A foundational model for joint sequence-function multi-species modeling at scale for long-range genomic prediction*) describes the `_pre` models; read via Europe PMC PPR1230501.
    - Code: <https://github.com/instadeepai/nucleotide-transformer> (JAX package `nucleotide_transformer_v3`); model docs: <https://github.com/instadeepai/nucleotide-transformer/blob/main/docs/nucleotide_transformer_v3.md>
-   - Model (gated; PyTorch remote code + Flax weights): <https://huggingface.co/InstaDeepAI/NTv3_pretrained>. The `_pre` code is at commit [`2dc37b8`](https://github.com/instadeepai/nucleotide-transformer/tree/2dc37b86e16a6970fbc731751f7719d9f676f7f9).
+   - Model (gated): <https://huggingface.co/InstaDeepAI/NTv3_pretrained>, with float32 PyTorch safetensors and remote code at the root and Flax weights under `jax_model/`; checked at revision `fd58207` (2026-11-02). The `_pre` code is at commit [`2dc37b8`](https://github.com/instadeepai/nucleotide-transformer/tree/2dc37b86e16a6970fbc731751f7719d9f676f7f9).
 
 </div>
 </div>

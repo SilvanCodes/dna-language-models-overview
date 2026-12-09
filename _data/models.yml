@@ -39,7 +39,7 @@
 - family: NTv3
   label_pos: right
   models:
-    - { name: NTv3_pretrained, size: "", params: 703.3e6 }
+    - { name: NTv3_pretrained, size: "", params: 703.349e6, note: "703,349,146 trainable parameters (HF checkpoint)." }
   tokens: 5.95e12
   epochs: 3.1
   note: "3.1 epochs over the 1.8 T-token 8-kb training subset (stated); ≈0.74 nominal passes over all ≈8 T unique nt."
